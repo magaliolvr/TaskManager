@@ -1,0 +1,88 @@
+<!-- Formulário de Tarefa -->
+<form method="post" action="process-new-task.php" enctype="multipart/form-data" class="row g-4 needs-validation"
+    novalidate>
+    <!-- Task Title -->
+    <div class="col-md-12">
+        <label for="inputTaskTitle" class="form-label">Task Title</label>
+        <input type="text" class="form-control" id="inputTaskTitle" name="taskTitle" required />
+        <div class="invalid-feedback">
+            Please enter a task title.
+        </div>
+    </div>
+
+    <!-- Description -->
+    <div class="col-md-12">
+        <label for="inputDescription" class="form-label">Description</label>
+        <textarea class="form-control" id="inputDescription" name="description" required></textarea>
+        <div class="invalid-feedback">
+            Please provide a description.
+        </div>
+    </div>
+
+    <!-- Final Date -->
+    <div class="col-md-6">
+        <label for="inputFinalDate" class="form-label">Final Date</label>
+        <input type="date" class="form-control" id="inputFinalDate" name="finalDate" required />
+        <div class="invalid-feedback">
+            Please choose a final date.
+        </div>
+    </div>
+
+    <!-- Priority, Status, Assignee -->
+    <div class="col-md-6">
+        <label for="inputPriority" class="form-label">Priority</label>
+        <select id="inputPriority" class="form-select" name="priority" required>
+            <option value="" selected disabled>
+                Select priority
+            </option>
+            <option>Low</option>
+            <option>Normal</option>
+            <option>High</option>
+        </select>
+        <div class="invalid-feedback">
+            Please select a priority.
+        </div>
+    </div>
+
+    <!-- Status -->
+    <div class="col-md-6">
+        <label for="inputStatus" class="form-label">Status</label>
+        <select id="inputStatus" class="form-select" name="status" required>
+            <option value="" selected disabled>Select status</option>
+            <option>To do</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>Cancelled</option>
+        </select>
+        <div class="invalid-feedback">Please select a status.</div>
+    </div>
+
+    <!-- Assignee -->
+    <div class="col-md-6">
+        <label for="inputAssignee" class="form-label">Assigned to</label>
+        <select id="inputAssignee" class="form-select" name="assignee" required>
+            <option value="" selected disabled>
+                Select assignee
+            </option>
+
+            <?php foreach ($userNames as $user): ?>
+                <option value="<?php echo $user['id']; ?>">
+                    <?php echo htmlspecialchars($user['name']); ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <div class="invalid-feedback">
+            Please select who the task is assigned to.
+        </div>
+    </div>
+
+    <!-- Botões -->
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Close
+        </button>
+        <button type="button" class="btn btn-primary">
+            Send message
+        </button>
+    </div>
+</form>

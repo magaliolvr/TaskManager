@@ -1,0 +1,41 @@
+/* body {
+    display: flex !important;
+
+} */
+
+.bg-navbar {
+    background-color: #f0f8ff;
+}
+
+/* Sidebar aparece por padrão */
+.sidebar-container {
+    display: block;
+}
+
+/* Navbar oculta por padrão */
+.navbar-container {
+    display: none;
+}
+
+btn-check:checked+.btn,
+.btn.active,
+.btn.show,
+.btn:first-child:active,
+:not(.btn-check)+.btn:active {
+    border: none;
+    color: var(--bs-btn-active-color);
+    background-color: none;
+    border-color: none;
+}
+
+@media (min-width: 600px) {
+    body {
+        display: block;
+    }
+
+    .offcanvas-sm {
+        position: static;
+        visibility: visible !important;
+        transform: none !important;
+    }
+}
