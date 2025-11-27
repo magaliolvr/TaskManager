@@ -1,5 +1,5 @@
 <div class="d-flex flex-column flex-shrink-0 p-3 bg-white" style="width: 280px">
-    <a href="dashboard.php" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-decoration-none">
+    <a href="index.php" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-decoration-none">
         <svg class="bi pe-none me-2" width="40" height="32" aria-hidden="true">
             <use xlink:href="#bootstrap"></use>
         </svg>
@@ -18,7 +18,7 @@
     <ul class="nav nav-pills flex-column mb-auto">
 
         <li>
-            <a href="dashboard.php" class="nav-link ">
+            <a href="index.php" class="nav-link ">
                 Dashboard
             </a>
         </li>

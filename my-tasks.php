@@ -49,13 +49,13 @@ foreach (["To do", "In Progress", "Completed", "Cancelled"] as $status) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link href="https://getbootstrap.com/docs/5.3/assets/css/docs.css" rel="stylesheet">
-    <title>Dashboard</title>
+    <title>My Tasks</title>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/utils.js"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            // Se houver cards já renderizados pelo PHP no carregamento inicial, aplica classes
+            // Aplica classes aos cards que já existem no carregamento inicial
             if (typeof addClassExceptLast === "function") {
                 addClassExceptLast(".task-list", ".card", "mb-3");
             } else {
@@ -63,15 +63,23 @@ foreach (["To do", "In Progress", "Completed", "Cancelled"] as $status) {
             }
         });
 
-        // Função de carregamento (fetch) que reaplica a classe após atualizar o HTML
+        // Função de carregamento (fetch) que atualiza a lista de tarefas
         function loadTasks() {
             const text = document.getElementById("inputSearch")?.value ?? "";
             const status = document.getElementById("inputStatus")?.value ?? "";
             const priority = document.getElementById("inputPriority")?.value ?? "";
 
-            // opcional: mostrar spinner simples
             const container = document.querySelector(".task-list");
-            if (container) container.innerHTML = '<div class="text-center my-3"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+            if (!container) return; // se não houver task-list, não faz nada
+
+            // Spinner de carregamento
+            container.innerHTML = `
+        <div class="text-center my-3">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    `;
 
             fetch("ajax-search-tasks.php", {
                 method: "POST",
@@ -84,32 +92,21 @@ foreach (["To do", "In Progress", "Completed", "Cancelled"] as $status) {
             })
                 .then(res => res.text())
                 .then(html => {
-                    const list = document.querySelector(".task-list");
+                    // Atualiza apenas o conteúdo de .task-list
+                    container.innerHTML = html;
 
-                    // Se não existir .task-list, cria-a
-                    if (!list) {
-                        const wrapper = document.querySelector(".row.mt-4") || document.body;
-                        const newList = document.createElement("div");
-                        newList.className = "task-list";
-                        wrapper.appendChild(newList);
-                    }
-
-                    // Atualiza o HTML
-                    document.querySelector(".task-list").innerHTML = html;
-
-                    // **Reaplica** as classes aos cards NOVAMENTE (agora que o HTML novo já está na página)
+                    // Reaplica classes aos cards
                     if (typeof addClassExceptLast === "function") {
                         addClassExceptLast(".task-list", ".card", "mb-3");
                     }
                 })
                 .catch(err => {
                     console.error("Erro no loadTasks:", err);
-                    const list = document.querySelector(".task-list");
-                    if (list) list.innerHTML = "<p class='text-danger'>Erro ao carregar tarefas</p>";
+                    container.innerHTML = "<p class='text-danger'>Erro ao carregar tarefas</p>";
                 });
         }
 
-        // Debounce simples para evitar requests a cada tecla
+        // Debounce simples para evitar muitos requests
         function debounce(fn, wait = 200) {
             let t;
             return (...args) => {
@@ -118,9 +115,10 @@ foreach (["To do", "In Progress", "Completed", "Cancelled"] as $status) {
             };
         }
 
+        // Cria função debounced
         const debouncedLoad = debounce(loadTasks, 250);
 
-        // Registar listeners depois do DOM pronto
+        // Registra listeners nos filtros
         document.addEventListener("DOMContentLoaded", () => {
             const inputSearch = document.getElementById("inputSearch");
             const inputStatus = document.getElementById("inputStatus");
@@ -130,10 +128,79 @@ foreach (["To do", "In Progress", "Completed", "Cancelled"] as $status) {
             if (inputStatus) inputStatus.addEventListener("change", debouncedLoad);
             if (inputPriority) inputPriority.addEventListener("change", debouncedLoad);
 
-            // Carrega a lista inicial (reaplica classes no final do fetch)
+            // Carrega a lista inicial
             debouncedLoad();
         });
+
+        // Event delegation para links/botões de editar
+        document.addEventListener("click", (e) => {
+            const btn = e.target.closest(".task-edit-btn");
+            if (!btn) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const taskId = btn.getAttribute("data-task-id");
+            if (taskId) {
+                window.location.href = `edit-task.php?id=${taskId}`;
+            }
+        });
+
+
+        // deletar task --
+
+        document.addEventListener("DOMContentLoaded", () => {
+            let taskIdToDelete = null;
+
+            const deleteModalEl = document.getElementById('confirmDeleteModal');
+            const deleteModal = new bootstrap.Modal(deleteModalEl);
+
+            // Event Delegation — funciona mesmo com cards adicionados via fetch
+            document.addEventListener("click", (e) => {
+                const btn = e.target.closest(".task-delete-btn");
+                if (!btn) return;
+
+                taskIdToDelete = btn.dataset.taskId;
+
+                // Evitar warnings de aria-hidden
+                document.activeElement?.blur();
+                btn.blur();
+
+                deleteModal.show();
+            });
+
+            // Confirmar exclusão
+            document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+                if (!taskIdToDelete) return;
+
+                fetch(`process-delete-task.php?id=${taskIdToDelete}`, {
+                    method: "GET"
+                })
+                    .then(r => r.text())
+                    .then(resp => {
+                        if (resp !== "OK") {
+                            alert("Erro ao deletar tarefa.");
+                            return;
+                        }
+
+                        // Remove o card visualmente
+                        const card = document.querySelector(
+                            `.task-delete-btn[data-task-id="${taskIdToDelete}"]`
+                        )?.closest(".card");
+
+                        if (card) card.remove();
+
+                        deleteModal.hide();
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert("Erro ao deletar tarefa.");
+                    });
+            });
+        });
+
     </script>
+
 
 
 </head>
@@ -280,6 +347,7 @@ foreach (["To do", "In Progress", "Completed", "Cancelled"] as $status) {
                                     </div>
                                 ",
                                     "editNavigateTo" => "edit-task.php?id={$t['id']}",
+                                    "id" => $t["id"]
 
                                 ]);
                                 ?>
@@ -294,7 +362,26 @@ foreach (["To do", "In Progress", "Completed", "Cancelled"] as $status) {
         </container>
 
     </main>
-    <!-- Example Code End -->
+    <!-- Modal de confirmação -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Exclusão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    Tem certeza que deseja deletar esta tarefa?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Deletar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
 </body>
 
 </html>

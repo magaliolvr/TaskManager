@@ -75,6 +75,7 @@ foreach ($tasks as $t) {
                 <img src='./assets/favicon.ico' style='width: 24px; height: 24px;' class='rounded-circle'>
                 <span style='font-size:14px;'>{$t['assigned_user']}</span>
             </div>
-        "
+        ",
+        "editNavigateTo" => "edit-task.php?id={$t['id']}"
     ]);
 }

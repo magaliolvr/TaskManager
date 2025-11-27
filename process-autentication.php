@@ -26,7 +26,7 @@ if ($user && password_verify($password, $user['password'])) {
     $_SESSION['user_name'] = $user['name'];
     $_SESSION['user_email'] = $user['email'];
 
-    header("Location: dashboard.php");
+    header("Location: index.php");
     exit;
 
 } else {

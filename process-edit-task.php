@@ -1,8 +1,6 @@
 <?php
-// Iniciar sessão
 session_start();
 
-// Verificar se usuário está logado
 if (!isset($_SESSION["user_id"])) {
     header("Location: sign-in.php");
     exit();
@@ -10,14 +8,11 @@ if (!isset($_SESSION["user_id"])) {
 
 $userLoggedId = $_SESSION["user_id"];
 
-// Garante que o formulário foi submetido
 if (!isset($_POST["botaoEnvio"])) {
-    header("Location: dashboard.php");
+    header("Location: my-tasks.php");
     exit();
 }
 
-
-// RECEBE DADOS DO FORM
 $task_id = $_POST["id"] ?? null;
 $taskTitle = $_POST["title"] ?? null;
 $description = $_POST["description"] ?? null;
@@ -26,19 +21,15 @@ $priority = $_POST["priority"] ?? null;
 $status = $_POST["status"] ?? null;
 $assignee = $_POST["assignee"] ?? null;
 
-// Valida se task_id foi enviado
 if (!$task_id) {
     die("Erro: ID da tarefa não foi enviado.");
 }
 
+// Conecta ao banco
+require_once "config.php"; // garante $basedados existe
+$database = $basedados;
 
-// DATABASE
-require_once "lib/Medoo.php";
-$database = $basedados; // renomeando para ficar claro
-
-
-// UPDAT
-
+// Atualiza a tarefa
 $update = $database->update("task", [
     "title" => $taskTitle,
     "description" => $description,
@@ -48,18 +39,22 @@ $update = $database->update("task", [
     "assigned_to" => $assignee,
 ], [
     "id" => $task_id,
-    "user_id" => $userLoggedId, // segurança: só pode editar sua própria tarefa
+    "assigned_to" => $userLoggedId // agora usamos a coluna correta
 ]);
 
-// Verifica erro do Medoo
-if ($update->rowCount() === 0) {
-    // Pode ser porque nada mudou OU ID inválido
-    // Apenas para debug temporário:
-    // die("Nada foi atualizado. Verifique o ID ou os dados.");
-}
 
-// REDIRECIONA
+if ($update === false) {
+    $errorMessage = 'Erro ao atualizar tarefa.';
+    if (isset($database->pdo) && is_object($database->pdo)) {
+        $errorInfo = $database->pdo->errorInfo();
+        if (isset($errorInfo[2]) && $errorInfo[2]) {
+            $errorMessage .= ' ' . $errorInfo[2];
+        } elseif (isset($errorInfo[0]) || isset($errorInfo[1])) {
+            $errorMessage .= ' SQLSTATE: ' . ($errorInfo[0] ?? '') . ' Code: ' . ($errorInfo[1] ?? '');
+        }
+    }
+    die($errorMessage);
+}
 
 header("Location: my-tasks.php");
 exit();
-

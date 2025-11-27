@@ -50,13 +50,10 @@ $userNames = $basedados->select("users", ["id", "name"]);
         <?php require_once "components/navbar.php" ?>
 
         <div class="px-4 container text-start  bg-light">
-            <div>
-                <h2>Edit my task</h2>
-            </div>
 
-            <div class="card col-md-6 p-3 m-0 bd-example d-flex justify-content-center">
+            <div class="card col-md-6 p-3 mt-4 m-0 bd-example d-flex justify-content-center">
                 <div class="card-body">
-                    <h2>My Task Detail</h2>
+                    <h2>Edit Task</h2>
 
                     <!-- Formulário de Tarefa -->
 
@@ -143,7 +140,7 @@ $userNames = $basedados->select("users", ["id", "name"]);
                         <!-- Botões -->
                         <div class="col-6">
                             <button type="submit" class="btn btn-primary" name="botaoEnvio">Save changes</button>
-                            <button type="reset" class="btn btn-secondary" name="botaoLimpar">Clear</button>
+                            <button type="back" class="btn btn-secondary" name="botaoFechar">Back</button>
                         </div>
                     </form>
                 </div>

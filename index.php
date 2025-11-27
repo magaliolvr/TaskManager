@@ -132,7 +132,7 @@ $task = $basedados->select("task", [
             </div>
 
             <!-- Task Cards -->
-            <div class="row mt-4 gap-4">
+            <!-- <div class="row mt-4 gap-4">
                 <div class="col">
                     <?php require "components/card-status.php"; ?>
                 </div>
@@ -140,7 +140,7 @@ $task = $basedados->select("task", [
                 <div class="col">
                     <?php require "components/card-priority.php"; ?>
                 </div>
-            </div>
+            </div> -->
 
             <!-- Recent Tasks -->
             <div class="card p-3 mt-4">

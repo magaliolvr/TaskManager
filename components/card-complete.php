@@ -12,7 +12,6 @@ $body = $body ?? '';
 $additional = $additional ?? '';
 $id = $id ?? null;
 $editNavigateTo = $editNavigateTo ?? null;
-$trashNavigateTo = $trashNavigateTo ?? null;
 ?>
 
 <div class="card">
@@ -36,16 +35,12 @@ $trashNavigateTo = $trashNavigateTo ?? null;
                         class="btn fs-4 align-self-baseline task-edit-btn" 
                         data-task-id="<?= $id ?>" 
                         <?php if (!empty($editNavigateTo)): ?>
-                            onclick="window.location.href='<?= $editNavigateTo ?>'"
+                            onclick="window.location='<?= $editNavigateTo ?>'"
                         <?php endif; ?>
                     >
                         <i class="bi bi-pencil-square"></i>
                     </button>
-                    <button class="btn fs-4 align-self-baseline task-delete-btn" 
-                        data-task-id="<?= $id ?>" 
-                        <?php if (!empty($trashNavigateTo)): ?>
-                            onclick="window.location.href='<?= $trashNavigateTo ?>'"
-                        <?php endif; ?>>
+                   <button class="btn fs-4 align-self-baseline task-delete-btn" data-task-id="<?= $id ?>">
                         <i class="bi bi-trash3"></i>
                     </button>
                 </div>

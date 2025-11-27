@@ -54,6 +54,6 @@ $basedados->insert("task", [
     "assigned_to" => $assignee
 ]);
 
-header("Location: dashboard.php");
+header("Location: index.php");
 
 ?>
